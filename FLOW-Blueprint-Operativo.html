@@ -1,0 +1,870 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FLOW — Blueprint Operativo 0 → 100 clientes</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mermaid/10.9.1/mermaid.min.js"></script>
+<style>
+:root{
+  --ink:#10221C;
+  --ink-soft:#3D514A;
+  --paper:#FFFFFF;
+  --surface:#F2F6F4;
+  --line:#D9E3DF;
+  --flow:#0B7A5C;
+  --flow-bright:#0FA378;
+  --flow-tint:#E3F2EC;
+  --amber:#B36A00;
+  --amber-tint:#FBF1E0;
+  --mono:'IBM Plex Mono',monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{
+  font-family:'IBM Plex Sans',sans-serif;
+  color:var(--ink);
+  background:var(--paper);
+  line-height:1.65;
+  font-size:16px;
+}
+.wrap{display:grid;grid-template-columns:264px 1fr;max-width:1280px;margin:0 auto}
+/* ---------- Sidebar ---------- */
+nav.toc{
+  position:sticky;top:0;height:100vh;overflow-y:auto;
+  border-right:1px solid var(--line);
+  padding:32px 20px 32px 28px;
+  background:var(--paper);
+}
+nav.toc .brand{
+  font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:22px;
+  letter-spacing:-0.02em;margin-bottom:4px;
+}
+nav.toc .brand span{color:var(--flow)}
+nav.toc .sub{font-family:var(--mono);font-size:10.5px;color:var(--ink-soft);text-transform:uppercase;letter-spacing:.12em;margin-bottom:28px;display:block}
+nav.toc a{
+  display:block;text-decoration:none;color:var(--ink-soft);
+  font-size:13.5px;padding:7px 10px;border-radius:6px;margin-bottom:1px;
+}
+nav.toc a:hover{background:var(--surface);color:var(--ink)}
+nav.toc a b{font-family:var(--mono);font-weight:600;font-size:11px;color:var(--flow);margin-right:8px}
+nav.toc a:focus-visible{outline:2px solid var(--flow);outline-offset:2px}
+/* ---------- Main ---------- */
+main{padding:0 56px 120px 56px;min-width:0}
+/* Hero */
+header.hero{padding:72px 0 48px;border-bottom:1px solid var(--line)}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--flow);margin-bottom:18px}
+h1{
+  font-family:'Space Grotesk',sans-serif;font-weight:700;
+  font-size:clamp(34px,5vw,54px);line-height:1.08;letter-spacing:-0.025em;
+  margin-bottom:20px;
+}
+h1 em{font-style:normal;color:var(--flow)}
+.hero p.lede{font-size:18px;color:var(--ink-soft);max-width:640px}
+.hero .meta{display:flex;gap:28px;flex-wrap:wrap;margin-top:32px}
+.hero .meta div{font-family:var(--mono);font-size:12px;color:var(--ink-soft)}
+.hero .meta div strong{display:block;font-size:15px;color:var(--ink);font-weight:600;margin-top:2px}
+/* Pipeline rail — firma visual: cada fase es un nodo del flujo */
+section.phase{position:relative;padding:64px 0 8px 44px;}
+section.phase::before{
+  content:'';position:absolute;left:13px;top:0;bottom:0;width:2px;
+  background:linear-gradient(var(--line),var(--line));
+}
+section.phase:last-of-type::before{bottom:auto;height:96px}
+.node{
+  position:absolute;left:0;top:72px;width:28px;height:28px;border-radius:50%;
+  background:var(--paper);border:2px solid var(--flow);
+  display:flex;align-items:center;justify-content:center;
+  font-family:var(--mono);font-size:11px;font-weight:600;color:var(--flow);
+}
+.phase-tag{font-family:var(--mono);font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--flow);margin-bottom:8px}
+h2{
+  font-family:'Space Grotesk',sans-serif;font-weight:600;
+  font-size:clamp(24px,3.2vw,32px);letter-spacing:-0.02em;line-height:1.15;
+  margin-bottom:14px;
+}
+h3{
+  font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:19px;
+  letter-spacing:-0.01em;margin:36px 0 12px;
+}
+h4{font-size:15px;font-weight:600;margin:24px 0 8px}
+p{margin-bottom:14px;max-width:760px}
+p.intro{color:var(--ink-soft);font-size:16.5px;max-width:700px}
+ul,ol{margin:0 0 16px 22px;max-width:740px}
+li{margin-bottom:6px}
+strong{font-weight:600}
+/* Tables */
+.tablewrap{overflow-x:auto;margin:18px 0 28px;border:1px solid var(--line);border-radius:10px}
+table{border-collapse:collapse;width:100%;font-size:13.5px;min-width:640px}
+th{
+  background:var(--surface);text-align:left;padding:10px 14px;
+  font-family:var(--mono);font-size:11px;text-transform:uppercase;letter-spacing:.08em;
+  color:var(--ink-soft);border-bottom:1px solid var(--line);white-space:nowrap;
+}
+td{padding:11px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:none}
+td.num,th.num{font-family:var(--mono);font-size:12.5px;white-space:nowrap}
+td b.stage{font-weight:600;white-space:nowrap}
+/* Cards & chips */
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:18px 0 28px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:18px 0 28px}
+.card{border:1px solid var(--line);border-radius:10px;padding:20px}
+.card h4{margin:0 0 8px;font-family:'Space Grotesk',sans-serif}
+.card .price{font-family:var(--mono);font-size:13px;color:var(--flow);font-weight:600;margin-bottom:10px}
+.card ul{margin-left:18px;font-size:13.5px}
+.card.featured{border-color:var(--flow);box-shadow:0 0 0 1px var(--flow)}
+.chip{
+  display:inline-block;font-family:var(--mono);font-size:11.5px;font-weight:500;
+  background:var(--flow-tint);color:var(--flow);border-radius:5px;padding:2px 8px;margin:0 4px 4px 0;
+}
+.kpi{display:inline-block;font-family:var(--mono);font-size:12px;background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:3px 9px;margin:0 5px 6px 0}
+/* Callouts */
+.callout{border-left:3px solid var(--flow);background:var(--flow-tint);border-radius:0 8px 8px 0;padding:16px 20px;margin:20px 0;max-width:760px}
+.callout.warn{border-left-color:var(--amber);background:var(--amber-tint)}
+.callout p:last-child{margin-bottom:0}
+.callout .ctitle{font-family:var(--mono);font-size:11px;text-transform:uppercase;letter-spacing:.1em;font-weight:600;margin-bottom:6px;color:var(--flow)}
+.callout.warn .ctitle{color:var(--amber)}
+/* Formulas */
+.formula{
+  font-family:var(--mono);font-size:13.5px;background:var(--ink);color:#D9EFE6;
+  border-radius:10px;padding:18px 22px;margin:16px 0 24px;overflow-x:auto;white-space:pre;line-height:1.8;
+}
+.formula b{color:#5FD3AC;font-weight:600}
+/* Mermaid */
+.diagram{border:1px solid var(--line);border-radius:10px;padding:20px;margin:18px 0 30px;overflow-x:auto;background:#FCFDFD}
+.diagram .dlabel{font-family:var(--mono);font-size:11px;text-transform:uppercase;letter-spacing:.1em;color:var(--ink-soft);margin-bottom:10px}
+.mermaid{display:flex;justify-content:center}
+/* Journey emotion strip */
+.journey-strip{display:flex;gap:0;margin:18px 0 28px;border:1px solid var(--line);border-radius:10px;overflow:hidden;flex-wrap:wrap}
+.journey-strip div{flex:1 1 120px;padding:14px 12px;border-right:1px solid var(--line);font-size:12.5px;min-width:120px}
+.journey-strip div:last-child{border-right:none}
+.journey-strip .jstage{font-family:var(--mono);font-size:10.5px;text-transform:uppercase;letter-spacing:.08em;color:var(--flow);font-weight:600;display:block;margin-bottom:4px}
+.journey-strip .jemo{font-size:18px;display:block;margin-bottom:4px}
+footer{padding:64px 0 0;border-top:1px solid var(--line);margin-top:64px}
+footer p{font-family:var(--mono);font-size:12px;color:var(--ink-soft)}
+@media (max-width:980px){
+  .wrap{grid-template-columns:1fr}
+  nav.toc{position:relative;height:auto;border-right:none;border-bottom:1px solid var(--line)}
+  main{padding:0 22px 80px}
+  section.phase{padding-left:38px}
+  .grid2,.grid3{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav class="toc" aria-label="Índice">
+  <div class="brand">FLOW<span>.</span></div>
+  <span class="sub">Blueprint operativo</span>
+  <a href="#calibracion"><b>00</b>Calibración y supuestos</a>
+  <a href="#fase1"><b>01</b>Modelo de negocio</a>
+  <a href="#fase2"><b>02</b>Pipeline comercial</a>
+  <a href="#fase3"><b>03</b>Customer journey</a>
+  <a href="#fase4"><b>04</b>Organigrama</a>
+  <a href="#fase5"><b>05</b>Implementación interna</a>
+  <a href="#fase6"><b>06</b>Soporte y suscripción</a>
+  <a href="#fase7"><b>07</b>Estructura de costos</a>
+  <a href="#fase8"><b>08</b>Modelo de precios</a>
+  <a href="#fase9"><b>09</b>Documentación (Mermaid)</a>
+  <a href="#fase10"><b>10</b>Escalamiento a 100</a>
+</nav>
+<main>
+
+<header class="hero">
+  <div class="eyebrow">Manual de operación · Consultoría COO/CEO · Junio 2026</div>
+  <h1>Flow, diseñada para crecer de <em>0 a 100 clientes</em> sin romperse.</h1>
+  <p class="lede">Automatización de procesos, agentes de IA y suscripción recurrente para PyMEs. Este documento contiene el modelo de negocio, pipeline, organigrama, SOPs, fórmulas financieras y los 10 diagramas operativos de la empresa.</p>
+  <div class="meta">
+    <div>Modelo<strong>Setup + MRR</strong></div>
+    <div>Mercado<strong>PyME México / LATAM</strong></div>
+    <div>Stack<strong>n8n · WhatsApp API · Retell · CRM</strong></div>
+    <div>Horizonte<strong>12–24 meses</strong></div>
+  </div>
+</header>
+<!-- ============ 00 CALIBRACIÓN ============ -->
+<section class="phase" id="calibracion">
+  <div class="node">00</div>
+  <div class="phase-tag">Antes de empezar</div>
+  <h2>Preguntas de calibración y supuestos de trabajo</h2>
+  <p class="intro">Un buen consultor pregunta antes de recetar. Estas son las preguntas que necesito que respondas para afinar los números; mientras tanto, el documento completo está construido sobre los supuestos de la derecha, que son razonables para una agencia de automatización IA en etapa inicial en México. Si algún supuesto no corresponde, cambia ese dato y todas las fórmulas de la Fase 7 y 8 se recalculan con la misma lógica.</p>
+  <div class="grid2">
+    <div class="card">
+      <h4>Preguntas clave (respóndelas para calibrar)</h4>
+      <ul>
+        <li>¿Cuántos <strong>socios</strong> tiene Flow y qué rol operativo cumple cada uno hoy?</li>
+        <li>¿Cuántos <strong>clientes activos</strong> tienes hoy y cuántos pagan suscripción mensual?</li>
+        <li>¿Qué <strong>servicios</strong> ya vendiste (bots WhatsApp, voz, CRM, automatización operativa)?</li>
+        <li>¿Cuál es tu <strong>costo tecnológico mensual actual</strong> (OpenAI/Claude, Retell, telefonía, Meta, servidores, BD)?</li>
+        <li>¿Cuál es tu <strong>meta de ingresos a 12 meses</strong> (MRR objetivo y ventas one-time)?</li>
+        <li>¿Cuántas <strong>horas semanales</strong> pueden dedicar los socios sin contratar?</li>
+        <li>¿Tienen <strong>capital disponible</strong> para contratar antes de que el MRR lo cubra?</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h4>Supuestos usados en este documento</h4>
+      <ul>
+        <li><strong>2 socios</strong>: uno técnico (automatización/IA), uno comercial-operativo.</li>
+        <li><strong>3–5 clientes actuales</strong>, mezcla de proyectos one-time y 2–3 suscripciones.</li>
+        <li>Servicios actuales: bots de WhatsApp, agentes de voz, CRM con IA, automatización con n8n.</li>
+        <li>Costo tecnológico actual: <span class="kpi">$200–350 USD/mes</span> total.</li>
+        <li>Meta 12 meses: <span class="kpi">25–30 clientes</span> y <span class="kpi">MRR $140,000–180,000 MXN</span>.</li>
+        <li>Tipo de cambio de referencia: <span class="kpi">1 USD = 18.5 MXN</span>.</li>
+        <li>Costo hora interno cargado (socio/técnico): <span class="kpi">$350–450 MXN</span>.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="callout">
+    <div class="ctitle">Cómo leer este documento</div>
+    <p>Las fases 1–3 definen <strong>qué vendes y cómo entra el dinero</strong>. Las fases 4–6 definen <strong>cómo entregas sin quemarte</strong>. Las fases 7–8 definen <strong>cuánto cobras y cuánto te queda</strong>. Las fases 9–10 te dan <strong>los diagramas y el plan de crecimiento</strong>. Todo está pensado para ejecutarse con 2 personas hoy y escalar a un equipo de 12–15 en 100 clientes.</p>
+  </div>
+</section>
+
+<!-- ============ FASE 1 ============ -->
+<section class="phase" id="fase1">
+  <div class="node">01</div>
+  <div class="phase-tag">Fase 1</div>
+  <h2>Modelo de negocio</h2>
+
+  <h3>Propuesta de valor</h3>
+  <p><strong>"Instalamos un equipo digital que atiende, vende y opera por ti, 24/7, en menos de 30 días."</strong> Flow no vende tecnología: vende horas-hombre recuperadas y ventas que hoy se pierden por no contestar. El cliente PyME no compra "n8n + GPT"; compra que su WhatsApp conteste a las 11 pm, que sus cobranzas salgan solas y que su CRM se llene sin capturistas.</p>
+  <div class="callout">
+    <div class="ctitle">Promesa medible</div>
+    <p>Cada propuesta de Flow se ancla a un número del cliente: "respondes el 100% de tus mensajes en &lt;1 minuto", "recuperas 30 h/mes de tu equipo", "reduces 40% los no-show". La promesa medible es lo que justifica la suscripción perpetua.</p>
+  </div>
+
+  <h3>Servicios principales (core, recurrentes)</h3>
+  <div class="tablewrap"><table>
+    <tr><th>Servicio</th><th>Qué incluye</th><th>Modelo de cobro</th></tr>
+    <tr><td><b class="stage">Agente IA de WhatsApp</b></td><td>Atención, ventas, pedidos, FAQs, integración a CRM/inventario vía WhatsApp Business API</td><td class="num">Setup + suscripción</td></tr>
+    <tr><td><b class="stage">Agente de voz IA</b></td><td>Recepción/llamadas salientes (pedidos, citas, confirmaciones) con telefonía integrada</td><td class="num">Setup + suscripción + consumo por minuto</td></tr>
+    <tr><td><b class="stage">CRM automatizado</b></td><td>CRM a medida o configurado, con captura automática de leads, pipeline y reportes</td><td class="num">Setup + suscripción</td></tr>
+    <tr><td><b class="stage">Automatización operativa</b></td><td>Flujos n8n: facturación, inventarios, reportes, integración entre sistemas, cobranza</td><td class="num">Setup + suscripción</td></tr>
+    <tr><td><b class="stage">Automatización de ventas</b></td><td>Prospección, secuencias de seguimiento, calificación de leads, agendado automático</td><td class="num">Setup + suscripción</td></tr>
+  </table></div>
+
+  <h3>Servicios complementarios</h3>
+  <ul>
+    <li><strong>Diagnóstico de automatización</strong> (auditoría de procesos, 1–2 semanas): one-time, también funciona como producto de entrada.</li>
+    <li><strong>Capacitación de equipos</strong> en uso de IA y herramientas implementadas.</li>
+    <li><strong>Dashboards y reportería</strong> (KPIs en vivo sobre los datos del cliente).</li>
+    <li><strong>Migraciones e integraciones puntuales</strong> (cambio de CRM, conexión con contabilidad/ERP).</li>
+    <li><strong>Bolsa de horas de desarrollo</strong> para cambios fuera del alcance de la suscripción.</li>
+  </ul>
+
+  <h3>Fuentes de ingreso</h3>
+  <div class="tablewrap"><table>
+    <tr><th>Fuente</th><th>Tipo</th><th>% objetivo del ingreso (madurez)</th><th>Función estratégica</th></tr>
+    <tr><td>Setup fees de implementación</td><td class="num">One-time</td><td class="num">35–45%</td><td>Financia el crecimiento y paga el costo de venta</td></tr>
+    <tr><td>Suscripciones de soporte/operación</td><td class="num">Recurrente</td><td class="num">40–50%</td><td>Estabilidad, valuación de la empresa, predictibilidad</td></tr>
+    <tr><td>Consumo variable (minutos de voz, conversaciones)</td><td class="num">Recurrente variable</td><td class="num">5–10%</td><td>Margen sobre uso, escala con el éxito del cliente</td></tr>
+    <tr><td>Bolsas de horas / cambios</td><td class="num">One-time</td><td class="num">5%</td><td>Monetiza solicitudes fuera de alcance</td></tr>
+    <tr><td>Diagnósticos y capacitación</td><td class="num">One-time</td><td class="num">5%</td><td>Producto de entrada y autoridad</td></tr>
+  </table></div>
+
+  <h3>Estructura de precios (resumen — detalle completo en Fase 8)</h3>
+  <div class="grid3">
+    <div class="card">
+      <h4>Implementación S</h4>
+      <div class="price">Setup $18,000–35,000 MXN</div>
+      <ul><li>1 canal, 1 proceso</li><li>Bot WhatsApp básico, flujo n8n simple</li><li>Suscripción $2,500–4,500/mes</li></ul>
+    </div>
+    <div class="card featured">
+      <h4>Implementación M</h4>
+      <div class="price">Setup $35,000–75,000 MXN</div>
+      <ul><li>2–3 procesos integrados</li><li>Agente voz o WhatsApp + CRM</li><li>Suscripción $4,500–9,000/mes</li></ul>
+    </div>
+    <div class="card">
+      <h4>Implementación L</h4>
+      <div class="price">Setup $75,000–180,000 MXN</div>
+      <ul><li>Operación multi-canal completa</li><li>CRM + voz + WhatsApp + integraciones ERP</li><li>Suscripción $9,000–20,000/mes</li></ul>
+    </div>
+  </div>
+
+  <h3>Diferenciadores competitivos</h3>
+  <ol>
+    <li><strong>Demo antes que propuesta.</strong> Flow llega a la primera reunión con un agente funcionando con datos del giro del prospecto. Nadie más en el mercado PyME local hace esto.</li>
+    <li><strong>Especialización vertical.</strong> Playbooks probados por giro (restaurantes/comida a domicilio, carnicerías y retail de alimentos, despachos contables, negocios de citas). Implementas en días, no meses, porque el 70% del flujo ya existe.</li>
+    <li><strong>Propiedad de la infraestructura.</strong> n8n self-hosted y arquitectura propia = costos marginales bajos y sin dependencia de licencias por usuario.</li>
+    <li><strong>Promesa de 30 días a producción</strong> con penalización interna si no se cumple (no contractual al inicio; sí como estándar operativo).</li>
+    <li><strong>Reporte mensual de ROI</strong>: cada cliente recibe un reporte que traduce la automatización a pesos (mensajes atendidos, ventas tomadas, horas ahorradas). Es el antídoto #1 contra el churn.</li>
+  </ol>
+
+  <h3>Posicionamiento de mercado</h3>
+  <p>Flow se posiciona <strong>entre el freelancer barato y la consultora corporativa</strong>: precio accesible para PyME, pero con procesos, SLA y soporte de empresa seria. Mensaje central: <em>"No te vendemos un bot. Operamos tu automatización todos los días."</em> El enemigo declarado en el discurso comercial es el "proyecto que se entregó y murió": Flow vende operación continua, no proyectos huérfanos.</p>
+</section>
+<!-- ============ FASE 2 ============ -->
+<section class="phase" id="fase2">
+  <div class="node">02</div>
+  <div class="phase-tag">Fase 2</div>
+  <h2>Pipeline comercial</h2>
+  <p class="intro">13 etapas, de desconocido a cliente que renueva. En etapa inicial los responsables son los socios; el rol indicado es el dueño natural del proceso conforme crece el equipo. Conversión esperada de extremo a extremo: <span class="kpi">lead → cierre ≈ 8–12%</span>.</p>
+
+  <div class="tablewrap"><table>
+    <tr><th>Etapa</th><th>Objetivo</th><th>Responsable</th><th>Entregables</th><th>KPIs</th><th class="num">Tiempo</th></tr>
+    <tr><td><b class="stage">1. Lead</b></td><td>Capturar el contacto y su contexto (giro, canal de origen)</td><td>Marketing / SDR</td><td>Registro en CRM con fuente, giro y dolor inicial</td><td>Leads/sem · costo por lead · % por canal</td><td class="num">&lt; 5 min (captura)</td></tr>
+    <tr><td><b class="stage">2. Calificación</b></td><td>Filtrar con BANT-lite: presupuesto, dolor real, decisor, urgencia</td><td>SDR / socio comercial</td><td>Lead marcado MQL/SQL + nota de calificación</td><td>% leads calificados · tiempo a primer contacto (&lt;15 min)</td><td class="num">24 h</td></tr>
+    <tr><td><b class="stage">3. Discovery call</b></td><td>Entender el proceso del cliente y cuantificar el dolor en pesos</td><td>Closer / socio comercial</td><td>Minuta con proceso actual, volumen (mensajes, llamadas, pedidos) y costo del problema</td><td>% agendadas que asisten (&gt;70%) · % que pasan a diagnóstico</td><td class="num">30–45 min</td></tr>
+    <tr><td><b class="stage">4. Diagnóstico</b></td><td>Mapear el proceso y detectar quick wins automatizables</td><td>Técnico / PM</td><td>Diagnóstico de 2–4 páginas: proceso actual, cuellos de botella, oportunidades priorizadas</td><td>% diagnósticos entregados en ≤5 días</td><td class="num">3–5 días</td></tr>
+    <tr><td><b class="stage">5. Diseño de solución</b></td><td>Definir alcance técnico exacto: canales, integraciones, flujos</td><td>Técnico</td><td>Arquitectura de solución + demo personalizada con datos del giro</td><td>% prospectos que ven demo en vivo</td><td class="num">2–3 días</td></tr>
+    <tr><td><b class="stage">6. Propuesta económica</b></td><td>Presentar inversión anclada al ROI cuantificado en discovery</td><td>Closer</td><td>Propuesta PDF: alcance, setup, suscripción, cronograma, garantía</td><td>% propuestas presentadas en vivo (no enviadas en frío) &gt;80%</td><td class="num">1–2 días</td></tr>
+    <tr><td><b class="stage">7. Negociación</b></td><td>Resolver objeciones sin regalar margen (ajustar alcance, no precio)</td><td>Closer / socio</td><td>Propuesta final + condiciones de pago (50/50 o 50/30/20)</td><td>Descuento promedio &lt;10% · ciclo de venta total &lt;21 días</td><td class="num">3–7 días</td></tr>
+    <tr><td><b class="stage">8. Cierre</b></td><td>Firma de contrato y cobro del anticipo</td><td>Closer + Admin</td><td>Contrato firmado, anticipo cobrado, carpeta de proyecto creada</td><td>Win rate sobre propuestas (&gt;35%) · días propuesta→firma</td><td class="num">1–3 días</td></tr>
+    <tr><td><b class="stage">9. Onboarding</b></td><td>Recolectar accesos, datos y expectativas; kickoff formal</td><td>PM / Customer Success</td><td>Checklist de accesos completo, kickoff realizado, cronograma aceptado</td><td>% onboardings completos en ≤5 días</td><td class="num">3–5 días</td></tr>
+    <tr><td><b class="stage">10. Implementación</b></td><td>Construir, probar y poner en producción (detalle en Fase 5)</td><td>PM + equipo técnico</td><td>Sistema en producción + capacitación + acta de entrega</td><td>% proyectos entregados en ≤30 días · retrabajos por proyecto</td><td class="num">15–30 días</td></tr>
+    <tr><td><b class="stage">11. Soporte</b></td><td>Operar, monitorear y reportar valor mes a mes</td><td>Customer Success + Soporte</td><td>Reporte mensual de ROI, tickets resueltos dentro de SLA</td><td>Cumplimiento SLA &gt;95% · CSAT &gt;4.5/5 · churn mensual &lt;2%</td><td class="num">Continuo</td></tr>
+    <tr><td><b class="stage">12. Upselling</b></td><td>Expandir: nuevo canal, nuevo proceso, plan superior</td><td>Customer Success</td><td>Propuesta de expansión basada en datos de uso</td><td>Net Revenue Retention &gt;110% · % clientes con 2+ productos</td><td class="num">Revisión trimestral</td></tr>
+    <tr><td><b class="stage">13. Renovación</b></td><td>Renovar contrato anual con la decisión hecha antes del vencimiento</td><td>Customer Success</td><td>Renovación firmada 30 días antes del vencimiento</td><td>Tasa de renovación &gt;90% · expansión en renovación</td><td class="num">Día -60 a -30</td></tr>
+  </table></div>
+
+  <div class="callout warn">
+    <div class="ctitle">Regla de oro del pipeline</div>
+    <p>Ninguna propuesta se envía sin discovery + diagnóstico. Cotizar sin diagnóstico es la causa #1 de proyectos mal alcanzados, retrabajos y clientes que se sienten engañados. El diagnóstico puede ser gratis (estrategia de entrada) o cobrado ($5,000–12,000 MXN, acreditable al setup), pero nunca se salta.</p>
+  </div>
+</section>
+
+<!-- ============ FASE 3 ============ -->
+<section class="phase" id="fase3">
+  <div class="node">03</div>
+  <div class="phase-tag">Fase 3</div>
+  <h2>Customer journey</h2>
+  <p class="intro">El recorrido emocional desde "conozco Flow" hasta "soy cliente de largo plazo". El churn no ocurre en el mes 12: se decide en las primeras 6 semanas, cuando la expectativa choca con la realidad. Por eso el journey está diseñado para sobre-comunicar en las etapas de mayor ansiedad.</p>
+
+  <div class="journey-strip">
+    <div><span class="jstage">Descubro</span><span class="jemo">🤔</span>Curiosidad + escepticismo: "¿esto de la IA sirve para un negocio como el mío?"</div>
+    <div><span class="jstage">Evalúo</span><span class="jemo">😮</span>Sorpresa con la demo: "esto contesta mejor que mi empleado"</div>
+    <div><span class="jstage">Decido</span><span class="jemo">😬</span>Miedo a la inversión: "¿y si pago y no funciona?"</div>
+    <div><span class="jstage">Implemento</span><span class="jemo">😰→🙂</span>Ansiedad por el cambio; alivio con cada avance visible</div>
+    <div><span class="jstage">Adopto</span><span class="jemo">😍</span>El momento "wow": el primer pedido/lead atendido solo</div>
+    <div><span class="jstage">Renuevo</span><span class="jemo">🤝</span>Confianza: "Flow es parte de mi operación"</div>
+  </div>
+
+  <div class="tablewrap"><table>
+    <tr><th>Etapa</th><th>Expectativa del cliente</th><th>Riesgo principal</th><th>Puntos de contacto</th><th>Automatización ideal</th></tr>
+    <tr><td><b class="stage">Conozco Flow</b></td><td>"Quiero entender rápido si esto es para mí"</td><td>Mensaje genérico → indiferencia</td><td>Redes, referidos, visita en frío, contenido por vertical</td><td>Bot de WhatsApp propio de Flow que califica y agenda (Flow debe ser su mejor caso de éxito)</td></tr>
+    <tr><td><b class="stage">Evalúo</b></td><td>Ver algo funcionando, no slides</td><td>Demo genérica que no refleja su negocio</td><td>Discovery call, demo personalizada, casos del mismo giro</td><td>Generador de demos por vertical (plantillas con datos del giro en &lt;1 día)</td></tr>
+    <tr><td><b class="stage">Decido</b></td><td>Claridad total de inversión, tiempos y garantía</td><td>Letra chica, alcance ambiguo → desconfianza</td><td>Propuesta en vivo, contrato simple, testimonio referenciable</td><td>Propuesta generada desde plantilla + firma digital + cobro automatizado</td></tr>
+    <tr><td><b class="stage">Implemento</b></td><td>Avance visible cada semana</td><td>Silencio del proveedor → "¿ya me robaron?"</td><td>Kickoff, grupo de WhatsApp del proyecto, avances semanales</td><td>Updates automáticos de avance (n8n: estado del proyecto → mensaje semanal al cliente)</td></tr>
+    <tr><td><b class="stage">Adopto</b></td><td>Que su equipo lo use y se note el resultado</td><td>El equipo del cliente boicotea o no usa la herramienta</td><td>Capacitación, manual simple, soporte cercano semanas 1–4</td><td>Onboarding por WhatsApp con micro-tutoriales + alertas de bajo uso</td></tr>
+    <tr><td><b class="stage">Soy cliente de largo plazo</b></td><td>Sentir que paga menos de lo que recibe</td><td>Suscripción percibida como "renta sin valor"</td><td>Reporte mensual de ROI, QBR trimestral, propuestas de mejora</td><td>Reporte de ROI autogenerado (datos de uso → PDF/WhatsApp mensual)</td></tr>
+  </table></div>
+
+  <div class="callout">
+    <div class="ctitle">El principio del journey</div>
+    <p><strong>El cliente nunca debe preguntarse "¿qué está pasando?".</strong> Cada etapa tiene una comunicación proactiva automatizada. Flow vende automatización: su propia relación con el cliente debe ser la prueba viviente del producto.</p>
+  </div>
+</section>
+<!-- ============ FASE 4 ============ -->
+<section class="phase" id="fase4">
+  <div class="node">04</div>
+  <div class="phase-tag">Fase 4</div>
+  <h2>Organigrama por etapa de crecimiento</h2>
+  <p class="intro">La regla: <strong>no contratas por puesto, contratas por cuello de botella</strong>. Cada rol entra cuando una métrica concreta lo justifica y el MRR lo paga. Antes de eso, el rol existe como "sombrero" que usa un socio.</p>
+
+  <h3>Etapa 1 · 0–10 clientes (los socios hacen todo)</h3>
+  <div class="diagram"><div class="dlabel">Organigrama · Etapa 1</div>
+  <pre class="mermaid">
+flowchart TD
+    A["Socio 1 — CEO/Comercial<br/>Ventas · Marketing · Admin · CS"] --- B["Socio 2 — CTO/Operación<br/>Automatización · IA · Desarrollo · Soporte"]
+    A -.-> C["Freelance por proyecto<br/>(diseño, desarrollo puntual)"]
+    B -.-> C
+  </pre></div>
+  <ul>
+    <li><strong>Socio comercial</strong>: prospección, discovery, propuestas, cobranza, reportes a clientes.</li>
+    <li><strong>Socio técnico</strong>: diagnóstico, diseño, desarrollo, QA, go-live, soporte.</li>
+    <li><strong>Primera contratación (cliente ~8–10):</strong> un <strong>implementador técnico jr</strong> (n8n + APIs, $18,000–25,000 MXN/mes). Señal: el socio técnico dedica &gt;60% de su tiempo a soporte y mantenimiento en lugar de nuevos proyectos.</li>
+  </ul>
+
+  <h3>Etapa 2 · 10–30 clientes (se separa ventas de entrega)</h3>
+  <div class="diagram"><div class="dlabel">Organigrama · Etapa 2</div>
+  <pre class="mermaid">
+flowchart TD
+    CEO["CEO — Socio 1<br/>Estrategia · Ventas grandes · Finanzas"]
+    CTO["CTO — Socio 2<br/>Arquitectura · Calidad técnica"]
+    CEO --> SDR["SDR / Setter<br/>(contratar ~cliente 12)"]
+    CEO --> ADM["Admin / Finanzas PT<br/>(~cliente 15)"]
+    CTO --> IMP1["Implementador Jr 1<br/>(~cliente 8)"]
+    CTO --> IMP2["Implementador Jr 2<br/>(~cliente 20)"]
+    CTO --> SOP["Soporte / CS híbrido<br/>(~cliente 18)"]
+  </pre></div>
+  <div class="tablewrap"><table>
+    <tr><th>Puesto</th><th>Cuándo contratar (señal)</th><th class="num">Costo aprox. MXN/mes</th></tr>
+    <tr><td>Implementador técnico Jr #1</td><td>Cliente 8–10 · backlog de soporte &gt;1 semana</td><td class="num">$18,000–25,000</td></tr>
+    <tr><td>SDR / Setter comercial</td><td>Cliente 12 · el CEO no puede prospectar 2 h diarias</td><td class="num">$12,000–16,000 + comisión</td></tr>
+    <tr><td>Admin/Finanzas (medio tiempo)</td><td>Cliente 15 · facturación y cobranza consumen &gt;8 h/sem del CEO</td><td class="num">$8,000–12,000</td></tr>
+    <tr><td>Soporte / Customer Success híbrido</td><td>Cliente 18 · tickets &gt;30/mes o SLA en riesgo</td><td class="num">$15,000–20,000</td></tr>
+    <tr><td>Implementador Jr #2</td><td>Cliente 20 · cola de implementación &gt;3 proyectos</td><td class="num">$18,000–25,000</td></tr>
+  </table></div>
+
+  <h3>Etapa 3 · 30–100 clientes (estructura por funciones)</h3>
+  <div class="diagram"><div class="dlabel">Organigrama · Etapa 3</div>
+  <pre class="mermaid">
+flowchart TD
+    DG["Director General (Socio 1)"]
+    DG --> COM["Líder Comercial"]
+    DG --> OPS["Líder de Operaciones / PM (≈cliente 35)"]
+    DG --> ADMF["Administración y Finanzas"]
+    DG --> MKT["Marketing (≈cliente 40)"]
+    COM --> SDR2["2 SDRs"]
+    COM --> CL["1–2 Closers (≈cliente 45)"]
+    OPS --> AUTO["Equipo Automatización<br/>3–4 implementadores"]
+    OPS --> IA["Especialista IA / Prompts (≈cliente 50)"]
+    OPS --> DEV["Desarrollador full-stack (≈cliente 60)"]
+    OPS --> CS["Customer Success<br/>2 personas (1 por cada 40–50 ctes)"]
+    CS --> SUP["Soporte N1<br/>2 personas"]
+  </pre></div>
+  <div class="tablewrap"><table>
+    <tr><th>Puesto</th><th>Cuándo contratar</th><th>Responsabilidad clave</th></tr>
+    <tr><td><b class="stage">Project Manager / Líder Ops</b></td><td>Cliente ~35</td><td>Dueño del flujo de implementación; libera al CTO para arquitectura</td></tr>
+    <tr><td><b class="stage">Marketing</b></td><td>Cliente ~40</td><td>Contenido por vertical, casos de éxito, demand gen; deja de depender 100% de puerta fría</td></tr>
+    <tr><td><b class="stage">Closer dedicado</b></td><td>Cliente ~45</td><td>El CEO sale del ciclo de venta diario y solo entra en cuentas grandes</td></tr>
+    <tr><td><b class="stage">Especialista IA</b></td><td>Cliente ~50</td><td>Optimización de prompts, costos de tokens, evaluación de modelos</td></tr>
+    <tr><td><b class="stage">Desarrollador full-stack</b></td><td>Cliente ~60</td><td>Producto interno, CRM propio, herramientas que multiplican al equipo</td></tr>
+    <tr><td><b class="stage">Customer Success #2 y Soporte N1</b></td><td>1 CS por cada 40–50 clientes; 1 soporte N1 por cada 50</td><td>Retención, upsell, SLA</td></tr>
+  </table></div>
+  <div class="callout">
+    <div class="ctitle">Ratios de referencia a 100 clientes</div>
+    <p>Equipo total: <strong>12–15 personas</strong>. Nómina ≈ 45–55% del ingreso total. 1 implementador soporta 12–15 clientes activos en operación; 1 CS gestiona 40–50 cuentas; 1 soporte N1 resuelve ~150 tickets/mes.</p>
+  </div>
+</section>
+<!-- ============ FASE 5 ============ -->
+<section class="phase" id="fase5">
+  <div class="node">05</div>
+  <div class="phase-tag">Fase 5</div>
+  <h2>Proceso interno de implementación</h2>
+  <p class="intro">De la firma a producción en 15–30 días. Cada etapa tiene un responsable único, inputs/outputs definidos y un riesgo nombrado con su mitigación. Si una etapa no recibe sus inputs, el reloj del proyecto se pausa formalmente y se notifica al cliente (protege tus tiempos de entrega).</p>
+
+  <div class="tablewrap"><table>
+    <tr><th>Etapa</th><th>Responsable</th><th>Inputs</th><th>Outputs</th><th class="num">Tiempo</th><th>Riesgo principal → mitigación</th></tr>
+    <tr><td><b class="stage">1. Discovery interno</b></td><td>PM</td><td>Contrato, propuesta, notas de venta</td><td>Brief interno del proyecto, equipo asignado, cronograma</td><td class="num">1 día</td><td>Venta prometió algo no documentado → checklist de handoff ventas→ops obligatorio</td></tr>
+    <tr><td><b class="stage">2. Levantamiento</b></td><td>PM + cliente</td><td>Accesos (WhatsApp, CRM, sistemas), catálogos, procesos, ejemplos reales de conversaciones</td><td>Checklist de accesos 100%, documento de proceso actual</td><td class="num">2–4 días</td><td>Cliente tarda en entregar accesos → checklist enviado en kickoff + recordatorio automático diario; reloj pausado si excede 5 días</td></tr>
+    <tr><td><b class="stage">3. Documentación</b></td><td>PM</td><td>Levantamiento completo</td><td>Documento de alcance firmado (flujos, casos de uso, qué NO incluye)</td><td class="num">1–2 días</td><td>Alcance ambiguo → sección explícita de exclusiones firmada por el cliente</td></tr>
+    <tr><td><b class="stage">4. Diseño técnico</b></td><td>Técnico Sr / CTO</td><td>Documento de alcance</td><td>Arquitectura: flujos n8n, integraciones, modelo de datos, prompts base</td><td class="num">1–3 días</td><td>Subestimar integraciones → spike técnico de 2 h sobre cada API desconocida antes de comprometer fecha</td></tr>
+    <tr><td><b class="stage">5. Desarrollo</b></td><td>Implementador</td><td>Diseño técnico aprobado</td><td>Flujos construidos en ambiente de pruebas, prompts afinados</td><td class="num">5–12 días</td><td>Scope creep ("ya que estás...") → todo cambio pasa por PM y se cotiza o agenda en fase 2</td></tr>
+    <tr><td><b class="stage">6. QA interno</b></td><td>Segundo técnico (nunca quien desarrolló)</td><td>Build completo + matriz de casos de prueba</td><td>Reporte QA: casos probados, errores corregidos, casos límite (groserías, audios, datos inválidos)</td><td class="num">1–2 días</td><td>Probar solo el "camino feliz" → matriz estándar de 30+ casos por tipo de producto, reutilizable</td></tr>
+    <tr><td><b class="stage">7. Pruebas con cliente (UAT)</b></td><td>PM + cliente</td><td>Sistema aprobado por QA</td><td>Acta de UAT firmada con observaciones resueltas</td><td class="num">2–3 días</td><td>Cliente no prueba → sesión guiada de UAT agendada desde el kickoff, con guion de pruebas</td></tr>
+    <tr><td><b class="stage">8. Capacitación</b></td><td>CS / PM</td><td>Sistema aprobado en UAT</td><td>Sesión grabada, manual de 1 página, grupo de soporte creado</td><td class="num">1 día</td><td>Equipo del cliente no adopta → capacitar al operador real (no solo al dueño) y dejar micro-tutoriales en WhatsApp</td></tr>
+    <tr><td><b class="stage">9. Go Live</b></td><td>PM + Implementador</td><td>UAT firmada, capacitación hecha</td><td>Sistema en producción, monitoreo activo, checklist go-live</td><td class="num">1 día</td><td>Falla en producción con tráfico real → go-live en martes/miércoles AM, nunca viernes; rollback documentado</td></tr>
+    <tr><td><b class="stage">10. Hypercare + Soporte</b></td><td>Implementador (sem. 1–2) → Soporte</td><td>Sistema en producción</td><td>2 semanas de monitoreo intensivo, ajustes, acta de cierre y transición a suscripción</td><td class="num">14 días</td><td>El proyecto "nunca se cierra" → acta de cierre formal; después de hypercare, todo es ticket de soporte bajo plan</td></tr>
+  </table></div>
+
+  <div class="callout warn">
+    <div class="ctitle">La métrica que gobierna esta fase</div>
+    <p><strong>Días de firma a go-live (target ≤30) y horas reales invertidas vs. estimadas por proyecto.</strong> Registra horas desde el proyecto #1: es el dato que alimenta tu pricing (Fase 8) y te dice cuándo contratar (Fase 4). Sin registro de horas, el margen real es una ilusión.</p>
+  </div>
+</section>
+
+<!-- ============ FASE 6 ============ -->
+<section class="phase" id="fase6">
+  <div class="node">06</div>
+  <div class="phase-tag">Fase 6</div>
+  <h2>Soporte y suscripción</h2>
+  <p class="intro">La suscripción es el activo más valioso de Flow: paga la nómina, estabiliza el flujo de caja y multiplica la valuación. El diseño correcto hace que el plan sea rentable <em>aunque el cliente lo use al máximo</em>.</p>
+
+  <div class="grid3">
+    <div class="card">
+      <h4>Plan Básico</h4>
+      <div class="price">$2,500–3,500 MXN/mes</div>
+      <ul>
+        <li><strong>Horas incluidas:</strong> 2 h/mes</li>
+        <li><strong>SLA:</strong> respuesta 48 h hábiles, resolución 5 días</li>
+        <li><strong>Cambios:</strong> ajustes de texto/prompt menores (hasta 2/mes)</li>
+        <li><strong>Monitoreo:</strong> uptime y errores críticos (alertas automáticas)</li>
+        <li><strong>Soporte WhatsApp:</strong> horario hábil, canal general</li>
+        <li><strong>Reportes:</strong> reporte automático trimestral</li>
+      </ul>
+    </div>
+    <div class="card featured">
+      <h4>Plan Profesional</h4>
+      <div class="price">$5,500–7,500 MXN/mes</div>
+      <ul>
+        <li><strong>Horas incluidas:</strong> 5 h/mes</li>
+        <li><strong>SLA:</strong> respuesta 24 h hábiles, resolución 3 días; crítico 8 h</li>
+        <li><strong>Cambios:</strong> hasta 4 cambios menores/mes (prompts, flujos, catálogos)</li>
+        <li><strong>Monitoreo:</strong> proactivo + revisión semanal de conversaciones/llamadas</li>
+        <li><strong>Soporte WhatsApp:</strong> grupo dedicado, horario extendido</li>
+        <li><strong>Reportes:</strong> reporte mensual de ROI + recomendaciones</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h4>Plan Enterprise</h4>
+      <div class="price">$12,000–20,000 MXN/mes</div>
+      <ul>
+        <li><strong>Horas incluidas:</strong> 12 h/mes</li>
+        <li><strong>SLA:</strong> respuesta 4 h, crítico 2 h (incluye fines de semana para caídas)</li>
+        <li><strong>Cambios:</strong> cambios menores ilimitados + 1 mejora evolutiva/mes</li>
+        <li><strong>Monitoreo:</strong> dashboard en vivo + optimización mensual de costos IA</li>
+        <li><strong>Soporte WhatsApp:</strong> canal dedicado con CS asignado</li>
+        <li><strong>Reportes:</strong> mensual + QBR trimestral con plan de mejora</li>
+      </ul>
+    </div>
+  </div>
+
+  <h3>Cómo evitar que el cliente consuma más de lo que paga</h3>
+  <ol>
+    <li><strong>Define "cambio menor" por escrito en el contrato</strong> (≤1 h de trabajo, sin nueva integración, sin nuevo canal). Todo lo demás es cotización o bolsa de horas.</li>
+    <li><strong>Registra cada ticket con horas</strong> en tu CRM interno. Al llegar al 80% de las horas del plan, se notifica automáticamente al cliente: "te quedan X horas este mes".</li>
+    <li><strong>Horas excedentes</strong>: se cobran a $650–850 MXN/h o se ofrece upgrade de plan (siempre ofrece el upgrade primero: es MRR, no one-time).</li>
+    <li><strong>Las horas no se acumulan</strong> mes a mes (úsalas o piérdelas), pero sé flexible 1 vez al año por cliente: la rigidez absoluta mata relaciones.</li>
+    <li><strong>El soporte entra por un solo canal</strong> (WhatsApp del grupo o portal). Lo que llega por el celular personal del socio se redirige amablemente al canal oficial. Sin canal único no hay medición ni SLA.</li>
+    <li><strong>Cada 6 meses revisa clientes con consumo crónico &gt;120%</strong> del plan: o suben de plan o se renegocia. Un cliente que consume el doble de lo que paga es un cliente que te está costando dinero con sonrisa.</li>
+    <li><strong>Automatiza el soporte de Flow con Flow</strong>: bot de primera línea que clasifica tickets, resuelve FAQs (¿cómo cambio el menú?, ¿cómo veo mis reportes?) y solo escala a humano lo que requiere manos. Meta: 40% de tickets resueltos sin intervención humana.</li>
+  </ol>
+  <div class="callout">
+    <div class="ctitle">Economía objetivo del soporte</div>
+    <p>Costo de servir un plan Profesional ≈ 3 h reales × $400 MXN + $740 MXN de APIs/infra ≈ <strong>$1,940 MXN</strong> contra $5,500–7,500 de ingreso → <strong>margen bruto de soporte ≈ 65–74%</strong>. Si el margen de un cliente baja de 50% dos meses seguidos, es bandera roja: revisar consumo de horas o costos de tokens.</p>
+  </div>
+</section>
+<!-- ============ FASE 7 ============ -->
+<section class="phase" id="fase7">
+  <div class="node">07</div>
+  <div class="phase-tag">Fase 7</div>
+  <h2>Estructura de costos</h2>
+  <p class="intro">Números de referencia reales para una operación basada en n8n self-hosted, LLMs por API, Retell para voz y WhatsApp Business API. Los rangos cubren de un cliente ligero (bot de FAQs) a uno pesado (voz con alto volumen). TC: 1 USD = 18.5 MXN.</p>
+
+  <h3>Costos directos (por cliente, mensual)</h3>
+  <div class="tablewrap"><table>
+    <tr><th>Concepto</th><th>Cómo cobra el proveedor</th><th class="num">Cliente ligero</th><th class="num">Cliente medio</th><th class="num">Cliente pesado (voz)</th></tr>
+    <tr><td>OpenAI (GPT-4.1-mini/nano)</td><td>Por token</td><td class="num">$3–8 USD</td><td class="num">$10–25 USD</td><td class="num">$30–60 USD</td></tr>
+    <tr><td>Claude (Haiku/Sonnet, casos complejos)</td><td>Por token</td><td class="num">$0–5 USD</td><td class="num">$5–15 USD</td><td class="num">$15–40 USD</td></tr>
+    <tr><td>Retell AI (agente de voz)</td><td>~$0.07–0.12 USD/min</td><td class="num">—</td><td class="num">$30–60 USD<br>(400–600 min)</td><td class="num">$90–180 USD<br>(1,200–1,800 min)</td></tr>
+    <tr><td>Telefonía (Telnyx/Twilio)</td><td>Número $1–5 USD + ~$0.01–0.02/min</td><td class="num">—</td><td class="num">$8–15 USD</td><td class="num">$20–40 USD</td></tr>
+    <tr><td>Meta WhatsApp Business API</td><td>Por conversación (~$0.0085 utility / ~$0.0436 marketing en MX)</td><td class="num">$3–10 USD</td><td class="num">$10–30 USD</td><td class="num">$25–60 USD</td></tr>
+    <tr><td>Servidores (VPS n8n, Easypanel) prorrateado</td><td>$25–60 USD totales ÷ clientes</td><td class="num">$1–3 USD</td><td class="num">$1–3 USD</td><td class="num">$2–5 USD</td></tr>
+    <tr><td>Base de datos (Supabase Pro prorrateado)</td><td>$25 USD ÷ clientes + extras</td><td class="num">$1–2 USD</td><td class="num">$2–4 USD</td><td class="num">$4–8 USD</td></tr>
+    <tr><td>APIs terceras (mapas, scraping, e-firma, etc.)</td><td>Variable</td><td class="num">$0–3 USD</td><td class="num">$3–10 USD</td><td class="num">$5–15 USD</td></tr>
+    <tr><td><strong>Total directo USD</strong></td><td></td><td class="num"><strong>$8–31</strong></td><td class="num"><strong>$69–162</strong></td><td class="num"><strong>$191–408</strong></td></tr>
+    <tr><td><strong>Total directo MXN</strong></td><td></td><td class="num"><strong>$150–575</strong></td><td class="num"><strong>$1,280–3,000</strong></td><td class="num"><strong>$3,530–7,550</strong></td></tr>
+  </table></div>
+  <div class="callout warn">
+    <div class="ctitle">El costo silencioso: tokens desperdiciados</div>
+    <p>El driver #1 de costo IA en agentes mal diseñados es el contexto inflado (catálogos completos inyectados en cada turno, historiales sin podar). Optimizar el prompt y consultar datos bajo demanda puede reducir 50–80% el costo por conversación. Audita el costo por conversación de cada cliente mensualmente; es parte del plan Enterprise y de tu margen en todos.</p>
+  </div>
+
+  <h3>Costos indirectos (mensuales, etapa 10–30 clientes)</h3>
+  <div class="tablewrap"><table>
+    <tr><th>Concepto</th><th>Incluye</th><th class="num">Rango MXN/mes</th></tr>
+    <tr><td>Ventas</td><td>SDR + comisiones (8–12% del setup; 1 mes de suscripción por cierre) + herramientas (CRM, telefonía)</td><td class="num">$18,000–35,000</td></tr>
+    <tr><td>Administración</td><td>Contabilidad externa, facturación, software admin, bancos</td><td class="num">$8,000–15,000</td></tr>
+    <tr><td>Marketing</td><td>Contenido, pauta local, material de venta, dominio/hosting/web</td><td class="num">$5,000–15,000</td></tr>
+    <tr><td>Soporte (nómina)</td><td>Soporte/CS dedicado</td><td class="num">$15,000–20,000</td></tr>
+    <tr><td>Nómina técnica</td><td>Implementadores (no asignable 100% a un cliente)</td><td class="num">$36,000–50,000</td></tr>
+    <tr><td>Herramientas internas</td><td>n8n infra, repos, monitoreo, suites de oficina, IA interna</td><td class="num">$3,000–6,000</td></tr>
+    <tr><td>Sueldos de socios (¡pónganse sueldo!)</td><td>2 socios</td><td class="num">$40,000–80,000</td></tr>
+  </table></div>
+
+  <h3>Fórmulas financieras</h3>
+  <div class="formula"><b>Costo mensual real por cliente</b>
+CMRC = APIs_directas + Infra_prorrateada + (Horas_soporte_reales × Costo_hora_cargado) + (Indirectos_totales ÷ N_clientes)
+
+Ejemplo cliente medio (20 clientes activos):
+CMRC = $2,100 (APIs) + $90 (infra) + (3 h × $400) + ($125,000 ÷ 20)
+CMRC = $2,100 + $90 + $1,200 + $6,250 = <b>$9,640 MXN</b> (costo full) · <b>$3,390 MXN</b> (solo directo)</div>
+
+  <div class="formula"><b>Margen bruto (por cliente y global)</b>
+Margen_bruto % = (MRR_cliente − Costos_directos_cliente) ÷ MRR_cliente × 100
+Target Flow: <b>≥ 65%</b> por cliente · ≥ 70% global
+
+<b>Margen neto</b>
+Margen_neto % = (Ingreso_total − Costos_directos − Indirectos − Nómina − Impuestos) ÷ Ingreso_total × 100
+Target Flow: 20–30% en etapa 2 · 25–35% en etapa 3</div>
+
+  <div class="formula"><b>Punto de equilibrio (en clientes)</b>
+PE = Costos_fijos_mensuales ÷ Margen_contribución_promedio_por_cliente
+
+Ejemplo etapa 2:
+Costos fijos = $125,000 MXN/mes
+Margen de contribución promedio = MRR_promedio $6,500 − directo $2,200 = $4,300
+PE = 125,000 ÷ 4,300 = <b>29 clientes</b> (solo con MRR, sin contar setups)
+
+Con setups (2 cierres/mes × $45,000 promedio × 60% margen = $54,000):
+PE_ajustado = (125,000 − 54,000) ÷ 4,300 = <b>17 clientes</b></div>
+
+  <div class="callout">
+    <div class="ctitle">Lectura estratégica</div>
+    <p>El setup fee paga el presente; la suscripción paga el futuro. La meta estructural es que <strong>el MRR cubra el 100% de los costos fijos</strong> (incluyendo sueldos de socios) alrededor del cliente 25–30. A partir de ahí, cada setup es utilidad y combustible de crecimiento.</p>
+  </div>
+</section>
+<!-- ============ FASE 8 ============ -->
+<section class="phase" id="fase8">
+  <div class="node">08</div>
+  <div class="phase-tag">Fase 8</div>
+  <h2>Modelo de precios</h2>
+  <p class="intro">Metodología en 4 pasos: (1) estima horas y costos directos, (2) aplica el multiplicador según complejidad, (3) ancla el precio al ROI del cliente (el precio nunca debe superar el 25–35% del valor anual que genera), (4) define la suscripción como 8–12% del setup como piso, ajustada por consumo de APIs y horas de soporte esperadas.</p>
+
+  <div class="formula"><b>Fórmula de setup</b>
+Setup = (Horas_estimadas × Costo_hora_cargado × Multiplicador) + Costos_directos_implementación
+
+Multiplicador por complejidad:
+  Pequeña  (S) → 2.0–2.5   (plantilla vertical existente, 1 canal)
+  Mediana  (M) → 2.5–3.0   (2–3 procesos, integraciones conocidas)
+  Compleja (L) → 3.0–4.0   (multi-canal, ERP, requisitos de seguridad)
+
+<b>Fórmula de suscripción</b>
+Suscripción = Costos_directos_mensuales × 2.5  +  Horas_soporte_plan × $550
+(redondeada al plan estándar más cercano: Básico / Profesional / Enterprise)</div>
+
+  <div class="tablewrap"><table>
+    <tr><th>Tamaño</th><th>Definición</th><th class="num">Setup recomendado</th><th class="num">Suscripción</th><th class="num">Margen objetivo setup</th><th class="num">Margen objetivo MRR</th></tr>
+    <tr><td><b class="stage">Pequeña</b></td><td>1 canal, 1 proceso, plantilla vertical, sin integraciones nuevas</td><td class="num">$18,000–35,000 MXN</td><td class="num">$2,500–4,500</td><td class="num">55–65%</td><td class="num">70–80%</td></tr>
+    <tr><td><b class="stage">Mediana</b></td><td>2–3 procesos, 1–2 integraciones (CRM, inventario, pagos)</td><td class="num">$35,000–75,000 MXN</td><td class="num">$4,500–9,000</td><td class="num">55–65%</td><td class="num">65–75%</td></tr>
+    <tr><td><b class="stage">Compleja</b></td><td>Multi-canal, ERP/contabilidad, voz de alto volumen, multi-sucursal</td><td class="num">$75,000–180,000 MXN</td><td class="num">$9,000–20,000</td><td class="num">50–60%</td><td class="num">60–70%</td></tr>
+  </table></div>
+
+  <h3>Ejemplos reales por producto</h3>
+  <div class="tablewrap"><table>
+    <tr><th>Producto</th><th>Alcance típico</th><th class="num">Setup MXN</th><th class="num">Suscripción MXN/mes</th><th class="num">Costo directo/mes</th><th class="num">Margen MRR</th></tr>
+    <tr><td><b class="stage">Bot de WhatsApp</b><br>(atención + pedidos)</td><td>WhatsApp API, catálogo, toma de pedidos, integración a hoja/CRM, horarios</td><td class="num">$25,000–40,000</td><td class="num">$3,500 (Básico+)</td><td class="num">~$700</td><td class="num">80%</td></tr>
+    <tr><td><b class="stage">Agente de voz</b><br>(pedidos / citas)</td><td>Retell + telefonía, menú dinámico desde BD, registro de pedidos, ~800 min/mes</td><td class="num">$45,000–70,000</td><td class="num">$7,000 + excedente $3.5/min sobre 800 min</td><td class="num">~$2,600</td><td class="num">63%</td></tr>
+    <tr><td><b class="stage">CRM automatizado</b></td><td>CRM configurado/a medida, captura automática de leads multi-canal, pipeline, reportes</td><td class="num">$50,000–90,000</td><td class="num">$5,500 (Profesional)</td><td class="num">~$1,400</td><td class="num">75%</td></tr>
+    <tr><td><b class="stage">Automatización de reclutamiento</b></td><td>Bot WhatsApp de vacantes, filtro por requisitos, agenda de entrevistas, base de candidatos</td><td class="num">$28,000–45,000</td><td class="num">$3,500–5,000</td><td class="num">~$800</td><td class="num">77–84%</td></tr>
+    <tr><td><b class="stage">Automatización de cobranza</b></td><td>Recordatorios escalonados (WhatsApp/voz), conciliación de pagos, reporte de cartera</td><td class="num">$32,000–55,000</td><td class="num">$4,500–6,500</td><td class="num">~$1,200</td><td class="num">73–81%</td></tr>
+    <tr><td><b class="stage">Automatización de ventas</b></td><td>Prospección (scraping + enriquecimiento), secuencias de contacto, calificación IA, agendado</td><td class="num">$40,000–80,000</td><td class="num">$6,000–10,000</td><td class="num">~$1,900</td><td class="num">68–81%</td></tr>
+  </table></div>
+
+  <div class="callout">
+    <div class="ctitle">Tres reglas de pricing que protegen a Flow</div>
+    <p><strong>1)</strong> El consumo variable (minutos de voz, conversaciones de marketing) siempre se traslada al cliente con margen (×1.5–2.0): nunca absorbas el éxito del cliente como costo. <strong>2)</strong> Cobra 50% para iniciar; nunca empieces con menos de 40% cobrado. <strong>3)</strong> Sube precios a clientes nuevos cada 2–3 cierres exitosos hasta encontrar resistencia real: las agencias jóvenes casi siempre cobran 30–50% por debajo de su valor.</p>
+  </div>
+</section>
+<!-- ============ FASE 9 ============ -->
+<section class="phase" id="fase9">
+  <div class="node">09</div>
+  <div class="phase-tag">Fase 9</div>
+  <h2>Documentación interna · 10 diagramas (Mermaid)</h2>
+  <p class="intro">Los diagramas operativos oficiales de Flow. Cada uno se renderiza aquí y su código Mermaid es copiable directamente desde el HTML para usarlo en Notion, docs internos o presentaciones.</p>
+
+  <h3>9.1 Organigrama (etapa 30–100 clientes)</h3>
+  <div class="diagram"><div class="dlabel">organigrama.mmd</div>
+  <pre class="mermaid">
+flowchart TD
+    DG["Director General"] --> COM["Comercial"]
+    DG --> OPS["Operaciones"]
+    DG --> FIN["Admin y Finanzas"]
+    DG --> MKT["Marketing"]
+    COM --> SDR["SDRs"] 
+    COM --> CLO["Closers"]
+    OPS --> PM["Project Manager"]
+    PM --> AUT["Automatización n8n"]
+    PM --> IAE["Especialista IA"]
+    PM --> DEV["Desarrollo"]
+    OPS --> CSU["Customer Success"]
+    CSU --> SN1["Soporte N1"]
+  </pre></div>
+
+  <h3>9.2 Pipeline comercial</h3>
+  <div class="diagram"><div class="dlabel">pipeline-comercial.mmd</div>
+  <pre class="mermaid">
+flowchart LR
+    L["Lead"] --> C["Calificación"] --> D["Discovery"] --> DX["Diagnóstico"] --> DS["Diseño de solución"]
+    DS --> P["Propuesta"] --> N["Negociación"] --> CI["Cierre"]
+    CI --> O["Onboarding"] --> I["Implementación"] --> S["Soporte"]
+    S --> U["Upselling"] --> R["Renovación"] --> S
+    C -.descartado.-> NUR["Nurturing"] -.reactivación.-> L
+  </pre></div>
+
+  <h3>9.3 Customer journey</h3>
+  <div class="diagram"><div class="dlabel">customer-journey.mmd</div>
+  <pre class="mermaid">
+journey
+    title De "conozco Flow" a cliente de largo plazo
+    section Descubrimiento
+      Ve contenido o recibe visita: 3: Prospecto
+      Conversa con el bot de Flow: 4: Prospecto
+    section Evaluación
+      Discovery call: 4: Prospecto, Closer
+      Ve demo de su giro: 5: Prospecto
+    section Decisión
+      Recibe propuesta con ROI: 4: Prospecto, Closer
+      Firma y paga anticipo: 3: Cliente
+    section Implementación
+      Kickoff y accesos: 3: Cliente, PM
+      Avances semanales: 4: Cliente, PM
+      Go live: 5: Cliente, Equipo
+    section Vida como cliente
+      Primer resultado automático: 5: Cliente
+      Reporte mensual de ROI: 5: Cliente, CS
+      Renueva y expande: 5: Cliente, CS
+  </pre></div>
+
+  <h3>9.4 Flujo de implementación</h3>
+  <div class="diagram"><div class="dlabel">flujo-implementacion.mmd</div>
+  <pre class="mermaid">
+flowchart LR
+    A["Firma + anticipo"] --> B["Discovery interno"] --> C["Levantamiento<br/>accesos y datos"]
+    C --> D{"¿Accesos completos<br/>en 5 días?"}
+    D -- No --> E["Reloj pausado +<br/>recordatorio automático"] --> C
+    D -- Sí --> F["Documentación<br/>de alcance"] --> G["Diseño técnico"] --> H["Desarrollo"]
+    H --> I["QA interno"] --> J{"¿Pasa matriz<br/>de pruebas?"}
+    J -- No --> H
+    J -- Sí --> K["UAT con cliente"] --> L["Capacitación"] --> M["Go Live"] --> N["Hypercare 14 días"] --> O["Acta de cierre →<br/>Suscripción"]
+  </pre></div>
+
+  <h3>9.5 Flujo de soporte</h3>
+  <div class="diagram"><div class="dlabel">flujo-soporte.mmd</div>
+  <pre class="mermaid">
+flowchart TD
+    T["Ticket entra por canal único<br/>(WhatsApp / portal)"] --> B["Bot clasifica:<br/>tipo + urgencia"]
+    B --> F{"¿FAQ o<br/>autoservicio?"}
+    F -- Sí --> R1["Bot resuelve<br/>(meta: 40%)"] --> CSAT["Encuesta CSAT"]
+    F -- No --> P{"¿Crítico?<br/>(sistema caído)"}
+    P -- Sí --> ESC["Escalamiento inmediato<br/>a técnico de guardia"] --> SOL["Resolución + postmortem"]
+    P -- No --> N1["Soporte N1 dentro de SLA"] --> H{"¿Requiere<br/>desarrollo?"}
+    H -- Sí --> COT{"¿Dentro de horas<br/>del plan?"}
+    COT -- Sí --> DEV2["Se agenda con implementador"]
+    COT -- No --> UP["Cotización o<br/>upgrade de plan"]
+    H -- No --> SOL
+    DEV2 --> SOL --> CSAT
+  </pre></div>
+
+  <h3>9.6 Flujo de escalamiento</h3>
+  <div class="diagram"><div class="dlabel">flujo-escalamiento.mmd</div>
+  <pre class="mermaid">
+flowchart LR
+    N1["Nivel 1 · Soporte<br/>FAQs, ajustes simples<br/>SLA: respuesta inmediata–24h"] -->|no resuelve en 24h| N2["Nivel 2 · Implementador<br/>bugs, cambios en flujos<br/>SLA: 24–48h"]
+    N2 -->|afecta arquitectura o datos| N3["Nivel 3 · CTO / Especialista IA<br/>incidentes mayores<br/>SLA: 4–8h"]
+    N3 -->|riesgo de cuenta o crisis| DG2["Dirección General<br/>comunicación directa con dueño"]
+    N1 -. cliente molesto o riesgo de churn .-> CS2["Customer Success<br/>gestión de relación"]
+  </pre></div>
+
+  <h3>9.7 Flujo de ventas (operativo diario)</h3>
+  <div class="diagram"><div class="dlabel">flujo-ventas.mmd</div>
+  <pre class="mermaid">
+flowchart TD
+    S1["Prospección diaria<br/>(referidos · puerta · contenido · scraping)"] --> S2["Contacto en <15 min<br/>si es lead entrante"]
+    S2 --> S3{"¿Califica?<br/>dolor + decisor + presupuesto"}
+    S3 -- No --> S4["Nurturing automatizado<br/>(secuencia mensual de valor)"]
+    S3 -- Sí --> S5["Agendar discovery<br/>+ recordatorio automático"]
+    S5 --> S6["Discovery: cuantificar<br/>el dolor en pesos"]
+    S6 --> S7["Demo del giro<br/>en vivo"]
+    S7 --> S8["Propuesta presentada<br/>en reunión, nunca por correo frío"]
+    S8 --> S9{"¿Cierra?"}
+    S9 -- Sí --> S10["Contrato + anticipo 50%<br/>→ handoff a Operaciones"]
+    S9 -- No --> S11["Registro de objeción<br/>+ seguimiento día 7/21/45"] --> S4
+  </pre></div>
+
+  <h3>9.8 Flujo de onboarding</h3>
+  <div class="diagram"><div class="dlabel">flujo-onboarding.mmd</div>
+  <pre class="mermaid">
+flowchart LR
+    O1["Bienvenida automática<br/>(correo + WhatsApp, día 0)"] --> O2["Checklist de accesos<br/>enviado al cliente"]
+    O2 --> O3["Kickoff (día 1–3):<br/>equipo, cronograma, reglas"]
+    O3 --> O4["Grupo de WhatsApp<br/>del proyecto creado"]
+    O4 --> O5["Carpeta y proyecto<br/>en CRM interno"]
+    O5 --> O6["Recordatorios automáticos<br/>de pendientes del cliente"]
+    O6 --> O7{"¿Checklist 100%<br/>en 5 días?"}
+    O7 -- Sí --> O8["Pasa a Implementación"]
+    O7 -- No --> O9["Alerta a PM +<br/>llamada de desbloqueo"] --> O6
+  </pre></div>
+
+  <h3>9.9 Flujo de renovación</h3>
+  <div class="diagram"><div class="dlabel">flujo-renovacion.mmd</div>
+  <pre class="mermaid">
+flowchart LR
+    R1["Día -60:<br/>revisión de salud de cuenta<br/>(uso, CSAT, tickets, ROI)"] --> R2{"¿Cuenta sana?"}
+    R2 -- Sí --> R3["Día -45: QBR con resumen<br/>de valor del año"] --> R4["Propuesta de renovación<br/>+ oportunidad de expansión"]
+    R2 -- No --> R5["Plan de rescate 30 días:<br/>ajustes + contacto directo"] --> R3
+    R4 --> R6{"¿Renueva?"}
+    R6 -- Sí --> R7["Firma día -30<br/>+ actualización de precios"]
+    R6 -- No --> R8["Entrevista de salida +<br/>offboarding ordenado<br/>(deja la puerta abierta)"]
+  </pre></div>
+
+  <h3>9.10 Flujo financiero</h3>
+  <div class="diagram"><div class="dlabel">flujo-financiero.mmd</div>
+  <pre class="mermaid">
+flowchart TD
+    F1["Contrato firmado"] --> F2["Factura anticipo 50%"] --> F3["Cobro confirmado<br/>(sin cobro no inicia el proyecto)"]
+    F3 --> F4["Hito UAT aprobado"] --> F5["Factura 30%"] 
+    F5 --> F6["Go Live"] --> F7["Factura 20% final"]
+    F7 --> F8["Alta de suscripción<br/>(domiciliada / cobro automático día 1)"]
+    F8 --> F9{"¿Pago recibido<br/>en 5 días?"}
+    F9 -- Sí --> F10["Operación normal +<br/>registro de costos por cliente"]
+    F9 -- No --> F11["Dunning automático:<br/>recordatorio día 5 · aviso día 10<br/>· suspensión día 15"]
+    F11 --> F9
+    F10 --> F12["Cierre mensual:<br/>MRR · margen por cliente · churn · CAC"]
+  </pre></div>
+</section>
+<!-- ============ FASE 10 ============ -->
+<section class="phase" id="fase10">
+  <div class="node">10</div>
+  <div class="phase-tag">Fase 10</div>
+  <h2>Escalamiento a 100 clientes</h2>
+  <p class="intro">Tres horizontes con sus contrataciones, sistemas, automatizaciones internas, KPIs, caja y riesgos. La tesis de escalamiento: <strong>cada 10 clientes nuevos deben costar menos esfuerzo por cliente que los 10 anteriores</strong>, gracias a plantillas verticales, automatización interna y procesos documentados.</p>
+
+  <h3>Horizonte 1 · 0 → 10 clientes (meses 1–8)</h3>
+  <div class="tablewrap"><table>
+    <tr><th>Dimensión</th><th>Plan</th></tr>
+    <tr><td><b class="stage">Foco</b></td><td>Validar 2–3 productos repetibles en 2 verticales. Decir que NO a proyectos exóticos. Documentar TODO desde el cliente 1 (horas, costos, plantillas).</td></tr>
+    <tr><td><b class="stage">Contrataciones</b></td><td>Implementador Jr al cliente 8–10. Freelancers puntuales antes.</td></tr>
+    <tr><td><b class="stage">Sistemas</b></td><td>CRM interno (clientes, stack, consumo de tokens, margen real por cliente), registro de horas, contratos y plantillas de propuesta, repositorio de flujos n8n reutilizables.</td></tr>
+    <tr><td><b class="stage">Automatizaciones internas</b></td><td>Bot comercial propio (califica y agenda), generador de propuestas, alertas de consumo de APIs por cliente, updates semanales automáticos a clientes en implementación.</td></tr>
+    <tr><td><b class="stage">KPIs</b></td><td><span class="kpi">2–3 demos/semana</span> <span class="kpi">1–2 cierres/mes</span> <span class="kpi">MRR ≥ $35,000 MXN</span> <span class="kpi">entrega ≤ 30 días</span> <span class="kpi">churn 0</span></td></tr>
+    <tr><td><b class="stage">Flujo de caja</b></td><td>Colchón objetivo: 2 meses de costos fijos (~$80,000–120,000 MXN). Los setups financian la operación; reinvertir 30–40% de cada setup.</td></tr>
+    <tr><td><b class="stage">Riesgos operativos</b></td><td>Dependencia total de los socios (bus factor 1) → documentación obligatoria. Vender a medida todo → muerte por proyectos únicos. Cuentas de WhatsApp/Meta suspendidas → cumplimiento estricto de políticas, números y BMs de respaldo, plantillas aprobadas con anticipación.</td></tr>
+  </table></div>
+
+  <h3>Horizonte 2 · 10 → 30 clientes (meses 8–18)</h3>
+  <div class="tablewrap"><table>
+    <tr><th>Dimensión</th><th>Plan</th></tr>
+    <tr><td><b class="stage">Foco</b></td><td>Separar ventas de entrega. Convertir los playbooks verticales en "productos" con precio fijo y alcance cerrado. El MRR debe alcanzar el punto de equilibrio (cliente ~25–30).</td></tr>
+    <tr><td><b class="stage">Contrataciones</b></td><td>SDR (cte. 12) · Admin PT (cte. 15) · Soporte/CS (cte. 18) · Implementador #2 (cte. 20). Nómina nueva total ≈ $55,000–75,000 MXN/mes, escalonada.</td></tr>
+    <tr><td><b class="stage">Sistemas</b></td><td>Mesa de tickets con SLA medible, monitoreo centralizado de todos los flujos de clientes (alertas de caída), facturación y cobranza automatizada (domiciliación), tablero financiero (MRR, churn, margen por cliente).</td></tr>
+    <tr><td><b class="stage">Automatizaciones internas</b></td><td>Bot de soporte de primera línea (40% de tickets sin humano), reporte mensual de ROI autogenerado por cliente, dunning de cobranza, onboarding semiautomático con checklists.</td></tr>
+    <tr><td><b class="stage">KPIs</b></td><td><span class="kpi">MRR $140–180k MXN</span> <span class="kpi">churn &lt; 2%/mes</span> <span class="kpi">NRR &gt; 105%</span> <span class="kpi">SLA &gt; 95%</span> <span class="kpi">CAC &lt; 3 meses de MRR</span> <span class="kpi">margen neto 15–25%</span></td></tr>
+    <tr><td><b class="stage">Flujo de caja</b></td><td>Colchón de 3 meses de fijos (~$375,000 MXN). Las contrataciones se hacen cuando el MRR cubre el nuevo sueldo al 70%+. Evitar financiar nómina con setups de un solo mes bueno.</td></tr>
+    <tr><td><b class="stage">Riesgos operativos</b></td><td>Calidad cae al delegar → QA cruzado obligatorio y matrices de prueba. El soporte se come a implementación → roles separados desde el cte. 18. Concentración de ingreso (un cliente &gt;15% del MRR) → diversificar verticales.</td></tr>
+  </table></div>
+
+  <h3>Horizonte 3 · 30 → 100 clientes (meses 18–36)</h3>
+  <div class="tablewrap"><table>
+    <tr><th>Dimensión</th><th>Plan</th></tr>
+    <tr><td><b class="stage">Foco</b></td><td>Operación por funciones con líderes. Los socios salen del día a día: CEO a estrategia/alianzas, CTO a arquitectura/producto. Marketing genera 40%+ del pipeline. Considerar productizar un SaaS sobre el playbook más repetido.</td></tr>
+    <tr><td><b class="stage">Contrataciones</b></td><td>PM/Líder Ops (cte. 35) · Marketing (cte. 40) · Closer (cte. 45) · Especialista IA (cte. 50) · Dev full-stack (cte. 60) · CS#2 y Soporte N1 adicionales por ratio. Equipo final: 12–15 personas.</td></tr>
+    <tr><td><b class="stage">Sistemas</b></td><td>Multi-instancia n8n con aislamiento por cliente, observabilidad (logs, costos por cliente en tiempo real), base de conocimiento interna, LMS ligero para capacitar nuevos hires con los SOPs, contratos y legal estandarizados.</td></tr>
+    <tr><td><b class="stage">Automatizaciones internas</b></td><td>Health score automático por cuenta (uso + tickets + pagos + CSAT) con alertas de churn, asignación automática de tickets, generación asistida de flujos a partir de plantillas, QBRs semiautomatizados.</td></tr>
+    <tr><td><b class="stage">KPIs</b></td><td><span class="kpi">MRR $600k–1.0M MXN</span> <span class="kpi">churn &lt; 1.5%/mes</span> <span class="kpi">NRR &gt; 110%</span> <span class="kpi">margen neto 25–35%</span> <span class="kpi">ingreso/empleado &gt; $90k MXN/mes</span> <span class="kpi">40% pipeline inbound</span></td></tr>
+    <tr><td><b class="stage">Flujo de caja</b></td><td>Colchón de 3–4 meses (~$1.5–2.0M MXN). Caja para contratar líderes ANTES del cuello de botella (un líder tarda 2–3 meses en rendir). Política de dividendos solo sobre excedente del colchón.</td></tr>
+    <tr><td><b class="stage">Riesgos operativos</b></td><td>Deuda técnica de 100 implementaciones distintas → estandarización agresiva y migración de clientes legacy a plantillas. Dependencia de proveedores (precios de LLM/voz cambian) → cláusula de ajuste por consumo en contratos + abstracción multi-modelo. Cultura se diluye al crecer → SOPs vivos, onboarding interno formal, rituales semanales de equipo.</td></tr>
+  </table></div>
+
+  <div class="callout">
+    <div class="ctitle">El tablero del CEO (revisión semanal, 30 minutos)</div>
+    <p><span class="kpi">MRR y MRR nuevo</span> <span class="kpi">churn y NRR</span> <span class="kpi">pipeline ponderado</span> <span class="kpi">proyectos en curso vs. capacidad</span> <span class="kpi">margen bruto por cliente (bottom 5)</span> <span class="kpi">caja en meses</span> — Si solo pudieras ver dos: <strong>MRR neto nuevo</strong> y <strong>meses de caja</strong>.</p>
+  </div>
+</section>
+
+<footer>
+  <h3>Siguientes pasos inmediatos (próximos 14 días)</h3>
+  <ol>
+    <li>Responder las 7 preguntas de calibración y ajustar los supuestos de las Fases 7–8.</li>
+    <li>Elegir los 2 productos y 2 verticales del Horizonte 1 y congelar el catálogo.</li>
+    <li>Montar el CRM interno con registro de horas y costos por cliente (es el sistema nervioso de todo este plan).</li>
+    <li>Estandarizar contrato + propuesta con la definición de "cambio menor" y las exclusiones de alcance.</li>
+    <li>Implementar el bot comercial de Flow: tu propio producto como primera prueba de valor.</li>
+  </ol>
+  <p style="margin-top:32px">FLOW · Blueprint operativo v1.0 · Generado junio 2026 · Los rangos de costos de APIs son referencias de mercado y deben validarse contra los precios vigentes de cada proveedor.</p>
+</footer>
+
+</main>
+</div>
+<script>
+mermaid.initialize({
+  startOnLoad:true,
+  theme:'base',
+  themeVariables:{
+    primaryColor:'#E3F2EC',
+    primaryTextColor:'#10221C',
+    primaryBorderColor:'#0B7A5C',
+    lineColor:'#3D514A',
+    secondaryColor:'#F2F6F4',
+    tertiaryColor:'#FFFFFF',
+    fontFamily:'IBM Plex Sans, sans-serif',
+    fontSize:'13px'
+  },
+  flowchart:{curve:'basis', htmlLabels:true}
+});
+</script>
+</body>
+</html>
